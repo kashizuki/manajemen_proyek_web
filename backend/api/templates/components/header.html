@@ -1,0 +1,132 @@
+<header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center h-14 gap-0">
+            <!-- Logo — tetap di kiri, tidak ikut scroll -->
+            <a href="/" class="flex items-center gap-2 shrink-0 mr-3">
+                <div class="w-8 h-8 bg-red-800 rounded-lg flex items-center justify-center">
+                    <i data-lucide="folder-kanban" class="w-5 h-5 text-white"></i>
+                </div>
+                <span class="text-lg font-bold text-gray-900 hidden sm:inline">ProManage</span>
+            </a>
+
+            <!-- Nav — scrollable di mobile, flex biasa di desktop -->
+            <div class="flex-1 overflow-x-auto scrollbar-hide">
+                <nav id="main-nav" class="flex items-center gap-1 min-w-max md:min-w-0 md:justify-center">
+                    <a href="/" class="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors whitespace-nowrap">Home</a>
+                    <a href="/proyek/" class="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors whitespace-nowrap">Proyek</a>
+                    <a href="/laporan-tugas/" class="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors whitespace-nowrap">Laporan Tugas</a>
+                    <a href="/about/" class="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors whitespace-nowrap">About</a>
+                </nav>
+            </div>
+
+            <!-- Auth / User — tetap di kanan -->
+            <div id="auth-buttons" class="hidden items-center gap-2 shrink-0 ml-2">
+                <button onclick="openLoginModal()" class="text-sm font-medium text-gray-600 hover:text-red-800 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">Login</button>
+                <button onclick="openRegisterModal()" class="bg-red-800 hover:bg-red-900 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">Register</button>
+            </div>
+            <div id="user-display" class="hidden items-center gap-2 shrink-0 ml-2">
+                <div class="relative">
+                    <button onclick="toggleUserMenu()" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center bg-red-800 shrink-0">
+                            <img id="header-avatar-img" src="" alt="Profile" class="w-full h-full object-cover hidden">
+                            <i id="header-avatar-icon" data-lucide="user" class="w-3.5 h-3.5 text-white"></i>
+                        </div>
+                        <div class="text-left hidden lg:block">
+                            <p id="user-name" class="text-xs font-semibold text-gray-900 leading-tight">User</p>
+                            <p id="user-email" class="text-[10px] text-gray-400 leading-tight">email</p>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-500"></i>
+                    </button>
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-1 z-50">
+                        <a href="/profil/" class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"><i data-lucide="user" class="w-4 h-4"></i>Profil Saya</a>
+                        <a href="/proyek/" class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"><i data-lucide="folder-kanban" class="w-4 h-4"></i>Proyek Saya</a>
+                        <hr class="my-1 border-gray-100">
+                        <button onclick="logout()" class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"><i data-lucide="log-out" class="w-4 h-4"></i>Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <style>
+      /* Sembunyikan scrollbar tapi tetap bisa scroll */
+      .scrollbar-hide { -ms-overflow-style:none; scrollbar-width:none; }
+      .scrollbar-hide::-webkit-scrollbar { display:none; }
+      /* Active nav link highlight */
+      header nav a[href="{{ request.path }}"],
+      header nav a.active { color:#b91c1c; background:#fef2f2; }
+    </style>
+</header>
+<script>
+    function toggleUserMenu() { document.getElementById('user-menu').classList.toggle('hidden'); }
+
+    function updateHeaderUI() {
+        const token = localStorage.getItem('access_token');
+        const user = getCurrentUser();
+        const authButtons = document.getElementById('auth-buttons');
+        const userDisplay = document.getElementById('user-display');
+
+        if (token && user) {
+            if (authButtons) { authButtons.classList.add('hidden'); authButtons.classList.remove('flex'); }
+            if (userDisplay) { userDisplay.classList.remove('hidden'); userDisplay.classList.add('flex'); }
+            const nameEl = document.getElementById('user-name');
+            const emailEl = document.getElementById('user-email');
+            if (nameEl) nameEl.textContent = user.nama || user.name || 'User';
+            if (emailEl) emailEl.textContent = user.email || '';
+            const avatarImg = document.getElementById('header-avatar-img');
+            const avatarIcon = document.getElementById('header-avatar-icon');
+            const photoUrl = user.profile_picture_url || '';
+            if (photoUrl && avatarImg) {
+                avatarImg.src = photoUrl;
+                avatarImg.classList.remove('hidden');
+                if (avatarIcon) avatarIcon.classList.add('hidden');
+            } else {
+                if (avatarImg) avatarImg.classList.add('hidden');
+                if (avatarIcon) avatarIcon.classList.remove('hidden');
+            }
+        } else {
+            if (authButtons) { authButtons.classList.remove('hidden'); authButtons.classList.add('flex'); }
+            if (userDisplay) { userDisplay.classList.add('hidden'); userDisplay.classList.remove('flex'); }
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    async function logout() {
+        const token = localStorage.getItem('access_token');
+        try {
+            await fetch('/api/auth/logout/', {
+                method: 'POST',
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+            });
+        } catch (error) { console.error('Logout error:', error); }
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        localStorage.removeItem('user');
+        window.location.href = '/';
+    }
+
+    document.addEventListener('click', function(event) {
+        const userMenu = document.getElementById('user-menu');
+        const userButton = event.target.closest('button[onclick="toggleUserMenu()"]');
+        if (!userButton && userMenu && !userMenu.classList.contains('hidden')) {
+            userMenu.classList.add('hidden');
+        }
+    });
+
+    // Highlight active nav link
+    document.addEventListener('DOMContentLoaded', function() {
+        const path = window.location.pathname;
+        document.querySelectorAll('header nav a').forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && (path === href || (href !== '/' && path.startsWith(href)))) {
+                link.classList.add('active');
+                link.style.color = '#b91c1c';
+                link.style.background = '#fef2f2';
+            }
+        });
+        updateHeaderUI();
+    });
+
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'user' || e.key === 'access_token') updateHeaderUI();
+    });
+</script>

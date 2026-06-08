@@ -1,0 +1,17 @@
+{
+  "total_checks": 15,
+  "errors_found": 9,
+  "error_list": [
+    "api/static/js/project_detail.js: Duplicate const 'pct' at line 360",
+    "api/static/js/project_detail.js: Duplicate const 'w' at line 437",
+    "api/static/js/project_detail.js: Duplicate const 'pct' at line 438",
+    "api/static/js/project_detail.js: Duplicate const 'work' at line 576",
+    "api/static/js/project_detail.js: Duplicate const 'a' at line 611",
+    "api/static/js/project_detail.js: Duplicate const 'w' at line 612",
+    "api/static/js/project_detail.js: Duplicate const 'found' at line 767",
+    "api/static/js/work_detail.js: Duplicate const 'datePart' at line 194",
+    "api/static/js/work_detail.js: Duplicate const 'a' at line 220"
+  ],
+  "health_score": 85.71428571428571,
+  "status": "GOOD"
+}
